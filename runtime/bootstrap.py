@@ -49,6 +49,40 @@ def load_config() -> dict:
         fail(f"invalid nexelpy.toml: {exc}")
 
 
+def log_app_contents() -> None:
+    log(f"app directory: {APP_DIR} (uid={os.getuid()}, cwd={Path.cwd()})")
+    if not APP_DIR.exists():
+        log("app directory does not exist")
+        return
+
+    try:
+        entries = sorted(APP_DIR.iterdir(), key=lambda path: path.name)
+    except OSError as exc:
+        log(f"cannot read app directory: {exc}")
+        return
+
+    if not entries:
+        log("app directory is empty")
+        return
+
+    for entry in entries:
+        try:
+            if entry.is_dir():
+                log(f"  /app/{entry.name}/ (dir)")
+            else:
+                log(f"  /app/{entry.name} (file, {entry.stat().st_size} bytes)")
+        except OSError as exc:
+            log(f"  /app/{entry.name} (unreadable: {exc})")
+
+
+def log_missing_entry(entry: str) -> None:
+    module = entry.split(":", 1)[0]
+    module_path = APP_DIR / Path(*module.split("."))
+    if module_path.with_suffix(".py").is_file() or (module_path / "__init__.py").is_file():
+        return
+    log(f"WARNING: entry module not found: {module_path.with_suffix('.py')}")
+
+
 def validate_entry(entry: object) -> str:
     if not isinstance(entry, str) or not ENTRY_RE.match(entry):
         fail(
@@ -444,6 +478,7 @@ def validate_nginx_config() -> None:
 
 
 def main() -> None:
+    log_app_contents()
     cfg = load_config()
     project = cfg.get("project", {})
     if not isinstance(project, dict):
@@ -451,6 +486,7 @@ def main() -> None:
 
     entry = validate_entry(project.get("entry", "main:app"))
     log(f"project entry: {entry}")
+    log_missing_entry(entry)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     install_dependencies(project)
