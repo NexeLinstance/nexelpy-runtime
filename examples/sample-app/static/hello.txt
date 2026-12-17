@@ -1,0 +1,1 @@
+Static files are served directly by Nginx.

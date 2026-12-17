@@ -1,0 +1,9 @@
+.git
+.github
+examples
+README.md
+*.log
+__pycache__
+.venv
+venv
+node_modules

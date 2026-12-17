@@ -1,0 +1,19 @@
+[project]
+name = "sample-app"
+entry = "main:app"
+dependencies = []
+
+[nginx]
+client_max_body_size = "50m"
+proxy_read_timeout = "300s"
+proxy_send_timeout = "300s"
+proxy_connect_timeout = "60s"
+gzip = true
+allow = []
+deny = []
+
+[tls]
+mode = "auto"
+cert = "/data/certs/fullchain.pem"
+key = "/data/certs/privkey.pem"
+redirect = false
