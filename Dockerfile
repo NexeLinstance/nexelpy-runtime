@@ -2,8 +2,6 @@ FROM node:22-bookworm-slim AS node
 
 FROM python:3.12-slim-bookworm
 
-ARG NEXELPY_VERSION=1.16.16
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -27,7 +25,7 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 RUN pip install --no-cache-dir \
-        "nexelpy==${NEXELPY_VERSION}" \
+        nexelpy \
         "uvicorn[standard]"
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser \

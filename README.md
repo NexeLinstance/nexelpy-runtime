@@ -190,11 +190,7 @@ npm --version
 
 ساخت ایمیج به‌صورت آنلاین با GitHub Actions انجام می‌شود و نیازی به Docker روی سیستم محلی نیست. Workflow در `.github/workflows/build.yml` ایمیج را برای `linux/amd64` و `linux/arm64` می‌سازد و به GHCR Push می‌کند.
 
-نسخهٔ Nexelpy را می‌توان با Build Arg تغییر داد:
-
-```text
-NEXELPY_VERSION=1.16.16
-```
+در حال حاضر ایمیج همیشه آخرین نسخهٔ Nexelpy را از PyPI نصب می‌کند (`pip install nexelpy`). برای ساخت مجدد با نسخهٔ جدید، کافی است ایمیج دوباره Build شود.
 
 ## محدودیت‌های نسخهٔ اولیه
 

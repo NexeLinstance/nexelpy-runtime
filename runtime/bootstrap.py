@@ -99,6 +99,17 @@ def log_missing_entry(entry: str) -> None:
     log(f"WARNING: entry module not found: {module_path.with_suffix('.py')}")
 
 
+def log_app_writable() -> None:
+    probe = APP_DIR / ".nexelpy-write-test"
+    try:
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
+    except OSError as exc:
+        log(f"WARNING: /app is NOT writable: {exc}")
+    else:
+        log("/app is writable")
+
+
 def validate_entry(entry: object) -> str:
     if not isinstance(entry, str) or not ENTRY_RE.match(entry):
         fail(
@@ -496,6 +507,7 @@ def validate_nginx_config() -> None:
 def main() -> None:
     log_versions()
     log_app_contents()
+    log_app_writable()
     cfg = load_config()
     project = cfg.get("project", {})
     if not isinstance(project, dict):
