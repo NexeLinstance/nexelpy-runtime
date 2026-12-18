@@ -73,13 +73,54 @@ redirect = false
 
 ```bash
 docker run --rm \
-  -p 8080:8080 \
-  -v "$(pwd)/examples/sample-app:/app" \
+  -p 80:80 \
+  -v "$(pwd)/examples/app:/app" \
   -v nexelpy-data:/data \
   ghcr.io/nexelinstance/nexelpy-runtime:latest
 ```
 
-سپس صفحه را روی `http://127.0.0.1:8080` باز کنید.
+سپس صفحه را روی `http://127.0.0.1` باز کنید.
+
+## ساخت ایمیج پروژه
+
+برای دیپلوی روی هاست‌هایی که فقط Container اجرا می‌کنند (مثل چابکان)، یک `Dockerfile` در ریشهٔ ریپوی پروژه بسازید که پروژه را روی ایمیج Runtime کپی کند:
+
+```dockerfile
+FROM ghcr.io/nexelinstance/nexelpy-runtime:latest
+
+COPY --chown=appuser:appuser app/ /app/
+```
+
+ساختار ریپو:
+
+```text
+your-project/
+  Dockerfile
+  app/
+    main.py
+    nexelpy.toml
+    static/
+```
+
+اگر `main.py` مستقیم کنار `Dockerfile` است، به‌جای خط `COPY` بنویسید:
+
+```dockerfile
+COPY --chown=appuser:appuser . /app/
+```
+
+و یک `.dockerignore` بگذارید تا فایل‌های اضافی کپی نشوند:
+
+```text
+.git
+Dockerfile
+.dockerignore
+```
+
+ایمیج Runtime در ابتدای اجرا نسخهٔ خودش و نسخهٔ Nexelpy را در لاگ چاپ می‌کند:
+
+```text
+[nexelpy-runtime] runtime version: 1.3 (nexelpy 1.16.16)
+```
 
 ## استاتیک‌ها
 
@@ -108,7 +149,7 @@ app = Nexelpy(__file__, mountStatics=False)
 
 ```bash
 docker run --rm \
-  -p 8080:8080 \
+  -p 80:80 \
   -p 8443:8443 \
   -v "$(pwd)/my-app:/app" \
   -v nexelpy-data:/data \
@@ -132,7 +173,7 @@ NEXELPY_TLS_MODE=mounted
 
 ## پورت‌ها
 
-- `PORT` پیش‌فرض `8080` است.
+- `PORT` پیش‌فرض `80` است.
 - `TLS_PORT` پیش‌فرض `8443` است.
 - Uvicorn فقط روی `127.0.0.1:18000` گوش می‌دهد و از بیرون قابل دسترسی نیست.
 

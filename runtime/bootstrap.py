@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import ipaddress
 import json
 import os
@@ -19,6 +20,7 @@ VENV_DIR = DATA_DIR / "venv"
 CONFIG_PATH = APP_DIR / "nexelpy.toml"
 NGINX_CONF = Path("/etc/nginx/conf.d/default.conf")
 SUPERVISOR_CONF = Path("/tmp/nexelpy-supervisord.conf")
+RUNTIME_VERSION_FILE = Path("/opt/nexelpy-runtime/VERSION")
 
 ENTRY_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*"
@@ -35,6 +37,20 @@ def log(message: str) -> None:
 def fail(message: str) -> None:
     print(f"[nexelpy-runtime] ERROR: {message}", file=sys.stderr, flush=True)
     raise SystemExit(1)
+
+
+def log_versions() -> None:
+    try:
+        runtime_version = RUNTIME_VERSION_FILE.read_text(encoding="utf-8").strip()
+    except OSError:
+        runtime_version = "unknown"
+
+    try:
+        nexelpy_version = importlib.metadata.version("nexelpy")
+    except importlib.metadata.PackageNotFoundError:
+        nexelpy_version = "unknown"
+
+    log(f"runtime version: {runtime_version} (nexelpy {nexelpy_version})")
 
 
 def load_config() -> dict:
@@ -356,7 +372,7 @@ def build_nginx_config(cfg: dict) -> str:
     if not isinstance(tls_cfg, dict):
         fail("[tls] must be a TOML table")
 
-    port = validate_port(os.environ.get("PORT", "8080"), "PORT")
+    port = validate_port(os.environ.get("PORT", "80"), "PORT")
     tls_port = validate_port(os.environ.get("TLS_PORT", "8443"), "TLS_PORT")
 
     cert = Path(tls_cfg.get("cert", "/data/certs/fullchain.pem"))
@@ -478,6 +494,7 @@ def validate_nginx_config() -> None:
 
 
 def main() -> None:
+    log_versions()
     log_app_contents()
     cfg = load_config()
     project = cfg.get("project", {})

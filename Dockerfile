@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     MAINAPP_ENV=production \
-    PORT=8080 \
+    PORT=80 \
     TLS_PORT=8443
 
 RUN apt-get update \
@@ -41,11 +41,12 @@ RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser \
 
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY runtime /opt/nexelpy-runtime
+COPY VERSION /opt/nexelpy-runtime/VERSION
 RUN chmod +x /opt/nexelpy-runtime/entrypoint.sh
 
 WORKDIR /app
 USER appuser
 
-EXPOSE 8080 8443
+EXPOSE 80 8443
 
 ENTRYPOINT ["/opt/nexelpy-runtime/entrypoint.sh"]
